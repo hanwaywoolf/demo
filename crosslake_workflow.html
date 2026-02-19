@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Visitor → Pipeline Workflow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0D1B2A;
+    --blue: #1B4F8A;
+    --blue-light: #2E6CC7;
+    --teal: #0E7C7B;
+    --amber: #D97706;
+    --green: #15803D;
+    --red: #B91C1C;
+    --slate: #334155;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --bg: #F8FAFC;
+    --white: #FFFFFF;
+    --card-shadow: 0 2px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    --card-shadow-hover: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--slate);
+    padding: 48px 32px 80px;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .brand {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: rgba(27,79,138,0.08);
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── FLOW CONTAINER ── */
+  .flow {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ── LANE LABELS ── */
+  .lane-header {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .lane-label {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-top: 2px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .lane-label.system { border-color: var(--blue-light); color: var(--blue-light); }
+  .lane-label.ops    { border-color: var(--teal); color: var(--teal); }
+  .lane-label.sales  { border-color: var(--amber); color: var(--amber); }
+
+  /* ── STEP CARD ── */
+  .step {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 0.2s, transform 0.2s;
+    cursor: default;
+    position: relative;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .step:hover {
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  .step-body { flex: 1; }
+
+  .step-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.35;
+  }
+
+  .step-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .step-owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--slate);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 2px 10px 2px 6px;
+  }
+
+  .step-owner-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .step-icon {
+    flex-shrink: 0;
+    font-size: 22px;
+    margin-top: 2px;
+  }
+
+  /* colour variants */
+  .step.system  { border-left: 4px solid var(--blue-light); }
+  .step.system  .step-label { color: var(--blue-light); }
+  .step.system  .step-num   { background: var(--blue-light); }
+
+  .step.ops     { border-left: 4px solid var(--teal); }
+  .step.ops     .step-label { color: var(--teal); }
+  .step.ops     .step-num   { background: var(--teal); }
+
+  .step.sales   { border-left: 4px solid var(--amber); }
+  .step.sales   .step-label { color: var(--amber); }
+  .step.sales   .step-num   { background: var(--amber); }
+
+  /* ── CONNECTOR ── */
+  .connector {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(to bottom, var(--border), var(--border));
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .connector::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--border);
+  }
+
+  /* ── DECISION DIAMOND ── */
+  .decision-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .diamond-outer {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .diamond-shape {
+    width: 180px;
+    height: 180px;
+    background: var(--navy);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .diamond-inner {
+    text-align: center;
+    padding: 0 28px;
+  }
+
+  .diamond-inner .dlabel {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2px;
+  }
+
+  .diamond-inner .dtitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    line-height: 1.25;
+  }
+
+  /* ── BRANCH ── */
+  .branch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    align-items: start;
+    margin-top: 0;
+  }
+
+  .branch-line {
+    height: 2px;
+    background: var(--border);
+    margin-top: 20px;
+    position: relative;
+  }
+
+  .branch-label {
+    position: absolute;
+    top: -20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+
+  .branch-label.yes {
+    right: 8px;
+    background: rgba(21,128,61,0.1);
+    color: var(--green);
+  }
+
+  .branch-label.no {
+    left: 8px;
+    background: rgba(185,28,28,0.1);
+    color: var(--red);
+  }
+
+  .branch-center {
+    width: 2px;
+    height: 30px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .branch-center::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--border);
+  }
+
+  /* vertical drop from branch line to outcome */
+  .branch-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .branch-drop-line {
+    width: 2px;
+    height: 28px;
+    position: relative;
+  }
+
+  .branch-drop-line::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid;
+  }
+
+  .branch-drop-line.yes-line { background: var(--green); }
+  .branch-drop-line.yes-line::after { border-top-color: var(--green); }
+  .branch-drop-line.no-line  { background: var(--red); }
+  .branch-drop-line.no-line::after  { border-top-color: var(--red); }
+
+  /* ── OUTCOME CARDS ── */
+  .outcome {
+    width: 100%;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    box-shadow: var(--card-shadow);
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .outcome.yes-card {
+    background: #F0FDF4;
+    border: 1.5px solid #86EFAC;
+    border-left: 4px solid var(--green);
+  }
+
+  .outcome.no-card {
+    background: #FEF2F2;
+    border: 1.5px solid #FCA5A5;
+    border-left: 4px solid var(--red);
+  }
+
+  .outcome-icon { font-size: 22px; margin-top: 2px; flex-shrink: 0; }
+
+  .outcome-body {}
+
+  .outcome-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .yes-card .outcome-label { color: var(--green); }
+  .no-card  .outcome-label { color: var(--red); }
+
+  .outcome-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+
+  .outcome-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    max-width: 780px;
+    margin: 56px auto 0;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step:nth-child(1)  { animation-delay: 0.05s; }
+  .step:nth-child(3)  { animation-delay: 0.1s; }
+  .step:nth-child(5)  { animation-delay: 0.15s; }
+  .step:nth-child(7)  { animation-delay: 0.2s; }
+  .step:nth-child(9)  { animation-delay: 0.25s; }
+  .step:nth-child(11) { animation-delay: 0.3s; }
+  .step:nth-child(13) { animation-delay: 0.35s; }
+  .step:nth-child(15) { animation-delay: 0.4s; }
+  .step:nth-child(17) { animation-delay: 0.45s; }
+  .decision-wrap { animation-delay: 0.5s; }
+  .outcome { animation-delay: 0.55s; }
+
+  @media print {
+    body { padding: 24px; background: white; }
+    .step:hover { transform: none; box-shadow: var(--card-shadow); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Crosslake Fibre · Sales Operations</div>
+  <h1>Website Visitor → Pipeline Workflow</h1>
+  <p class="subtitle">From intent signal to qualified opportunity</p>
+</header>
+
+<div class="flow">
+
+  <!-- Step 1 -->
+  <div class="step system" style="animation-delay:0.05s">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <div class="step-label">System · Demandbase / Apollo</div>
+      <div class="step-title">Company Website Visitor Notification Email Received</div>
+      <div class="step-note">Automated alert triggered by intent signal or page visit</div>
+      <div class="step-owner"><span class="step-owner-icon">👤</span>Mike Cunningham</div>
+    </div>
+    <div class="step-icon">📨</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 2 -->
+  <div class="step ops" style="animation-delay:0.1s">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <div class="step-label">Operations · Manual Review</div>
+      <div class="step-title">Manual Qualification of Account Based on ICP Fit</div>
+      <div class="step-note">Assess company against Ideal Customer Profile criteria</div>
+      <div class="step-owner"><span class="step-owner-icon">👤</span>Mike Cunningham</div>
+    </div>
+    <div class="step-icon">🔍</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 3 -->
+  <div class="step ops" style="animation-delay:0.15s">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <div class="step-label">Operations · LinkedIn</div>
+      <div class="step-title">Log into LinkedIn to Identify Contacts Matching Buyer Persona</div>
+      <div class="step-note">Find decision-makers and influencers at the qualified account</div>
+      <div class="step-owner"><span class="step-owner-icon">👤</span>Mike Cunningham</div>
+    </div>
+    <div class="step-icon">🔗</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 4 -->
+  <div class="step ops" style="animation-delay:0.2s">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <div class="step-label">Operations · Apollo</div>
+      <div class="step-title">Add Contacts to Salesperson Assignment Apollo Sequence</div>
+      <div class="step-note">Enroll identified contacts into the appropriate outreach sequence</div>
+      <div class="step-owner"><span class="step-owner-icon">👤</span>Mike Cunningham</div>
+    </div>
+    <div class="step-icon">➕</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 5 -->
+  <div class="step system" style="animation-delay:0.25s">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <div class="step-label">System · Apollo → Salesforce</div>
+      <div class="step-title">Apollo Sequence Creates Assigned Leads in SFDC</div>
+      <div class="step-note">Leads automatically created and assigned to salesperson in Salesforce</div>
+      <div class="step-owner"><span class="step-owner-icon">👤</span>Carey Copeling</div>
+    </div>
+    <div class="step-icon">⚡</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 6 -->
+  <div class="step sales" style="animation-delay:0.3s">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <div class="step-label">Salesperson · Salesforce</div>
+      <div class="step-title">Salesperson Receives Lead Creation Notification</div>
+      <div class="step-note">SFDC notification alerts assigned rep to new leads in queue</div>
+      <div class="step-owner"><span class="step-owner-icon">👥</span>Crosslake Sales Team</div>
+    </div>
+    <div class="step-icon">🔔</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 7 -->
+  <div class="step sales" style="animation-delay:0.35s">
+    <div class="step-num">7</div>
+    <div class="step-body">
+      <div class="step-label">Salesperson · Salesforce</div>
+      <div class="step-title">Salesperson Views Open Leads View in SFDC</div>
+      <div class="step-note">Rep reviews prioritised lead list to plan outreach</div>
+      <div class="step-owner"><span class="step-owner-icon">👥</span>Crosslake Sales Team</div>
+    </div>
+    <div class="step-icon">👁️</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- Step 8 -->
+  <div class="step sales" style="animation-delay:0.4s">
+    <div class="step-num">8</div>
+    <div class="step-body">
+      <div class="step-label">Salesperson · Outreach</div>
+      <div class="step-title">Salesperson Begins Outreach to Assigned Leads</div>
+      <div class="step-note">Calls, Emails, and LinkedIn touches initiated as per defined sales process</div>
+      <div class="step-owner"><span class="step-owner-icon">👥</span>Crosslake Sales Team</div>
+    </div>
+    <div class="step-icon">📞</div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- DECISION -->
+  <div class="decision-wrap">
+    <div class="diamond-outer">
+      <div class="diamond-shape">
+        <div class="diamond-inner">
+          <div class="dlabel">Decision</div>
+          <div class="dtitle">Salesperson<br>Qualifies Lead?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Branch lines -->
+    <div class="branch" style="margin-top:0">
+      <!-- NO side (left) -->
+      <div>
+        <div class="branch-line" style="background: var(--red);">
+          <span class="branch-label no">No</span>
+        </div>
+      </div>
+      <div class="branch-center"></div>
+      <!-- YES side (right) -->
+      <div>
+        <div class="branch-line" style="background: var(--green);">
+          <span class="branch-label yes">Yes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drop lines + Outcomes -->
+    <div class="branch" style="margin-top:8px; align-items:flex-start;">
+
+      <!-- NO outcome -->
+      <div class="branch-drop">
+        <div class="branch-drop-line no-line" style="height:28px;"></div>
+        <div style="width:100%; padding-right:8px;">
+          <div class="outcome no-card">
+            <div class="outcome-icon">❌</div>
+            <div class="outcome-body">
+              <div class="outcome-label">Disqualified</div>
+              <div class="outcome-title">Disposition Lead as Disqualified</div>
+              <div class="outcome-note">Lead removed from Open Leads View in SFDC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="width:2px;"></div>
+
+      <!-- YES outcome -->
+      <div class="branch-drop">
+        <div class="branch-drop-line yes-line" style="height:28px;"></div>
+        <div style="width:100%; padding-left:8px;">
+          <div class="outcome yes-card">
+            <div class="outcome-icon">✅</div>
+            <div class="outcome-body">
+              <div class="outcome-label">Qualified</div>
+              <div class="outcome-title">Convert to Contact &amp; Create Account / Opportunity</div>
+              <div class="outcome-note">Lead converted in SFDC; opportunity enters pipeline</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-dot" style="background: var(--blue-light);"></div>
+    System / Automated step
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background: var(--teal);"></div>
+    Operations / SDR step
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background: var(--amber);"></div>
+    Salesperson step
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background: var(--navy); border-radius:50%;"></div>
+    Decision point
+  </div>
+</div>
+
+</body>
+</html>
